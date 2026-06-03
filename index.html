@@ -1,0 +1,1247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Masse Volumique</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #15803D;
+    --blue: #2563EB;
+    --blue-light: #EFF6FF;
+    --border: #E5E7EB;
+    --text: #111827;
+    --text-muted: #6B7280;
+    --white: #FFFFFF;
+    --correct: #16A34A;
+    --error: #DC2626;
+    --section-gap: 28px;
+  }
+
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: #FFFFFF;
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.65;
+  }
+
+  /* ── PAGE HEADER ── */
+  #page-header {
+    text-align: center;
+    padding: 32px 24px 20px;
+    border-bottom: 2px solid var(--text);
+  }
+  #page-header h1 {
+    font-family: 'Georgia', serif;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: #000;
+    text-transform: uppercase;
+  }
+  #page-header .subtitle {
+    font-size: 12px;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    margin-top: 4px;
+    font-family: Arial, sans-serif;
+  }
+
+  /* ── LAYOUT ── */
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 24px 60px;
+  }
+
+  /* ── SECTION BLOCK ── */
+  .section-block {
+    margin-top: var(--section-gap);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .section-header {
+    background: var(--white);
+    border-bottom: 2px solid var(--green);
+    padding: 10px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .section-title {
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--green);
+  }
+  .section-body {
+    padding: 20px 18px;
+  }
+
+  /* ── SITUATION ── */
+  .situation-text { font-size: 15px; line-height: 1.8; }
+  .situation-text p { margin-bottom: 10px; }
+  .situation-text p:last-child { margin-bottom: 0; }
+
+  /* ── QUESTION ── */
+  .question-box {
+    border-left: 3px solid var(--blue);
+    padding: 12px 16px;
+    background: var(--blue-light);
+    font-style: italic;
+    font-size: 15px;
+  }
+
+  /* ── EXPERIENCE ── */
+  .experience-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .mat-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+  .mat-btn {
+    padding: 7px 14px;
+    border: 1.5px solid var(--border);
+    border-radius: 3px;
+    background: var(--white);
+    cursor: pointer;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .mat-btn:hover { border-color: var(--blue); }
+  .mat-btn.active { border-color: var(--blue); background: var(--blue-light); color: var(--blue); }
+
+  /* Buttons row for generate + add */
+  .action-btns-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 14px;
+    flex-wrap: wrap;
+  }
+
+  .generate-btn {
+    display: inline-block;
+    padding: 9px 18px;
+    background: var(--blue);
+    color: #fff;
+    border: none;
+    border-radius: 3px;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: background 0.15s;
+  }
+  .generate-btn:hover { background: #1D4ED8; }
+  .generate-btn:disabled { background: #9CA3AF; cursor: not-allowed; }
+
+  .add-btn {
+    display: inline-block;
+    padding: 9px 18px;
+    background: #15803D;
+    color: #fff;
+    border: none;
+    border-radius: 3px;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: 0.5px;
+    transition: background 0.15s;
+  }
+  .add-btn:hover { background: #166534; }
+  .add-btn:disabled { background: #9CA3AF; cursor: not-allowed; }
+
+  /* ── INSTRUMENTS ── */
+  .instruments-row {
+    display: flex;
+    gap: 30px;
+    align-items: flex-end;
+    justify-content: center;
+    min-height: 200px;
+  }
+  .instrument-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+  .instrument-label {
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+  }
+
+  /* ── TABLE ── */
+  .table-graph-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .table-side h3, .graph-side h3 {
+    font-family: Arial, sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    margin-bottom: 10px;
+  }
+  .measures-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-family: Arial, sans-serif;
+    font-size: 13px;
+  }
+  .measures-table th {
+    border: 1px solid var(--border);
+    padding: 7px 8px;
+    text-align: center;
+    font-weight: 700;
+    background: var(--white);
+    color: var(--text);
+    font-size: 12px;
+    letter-spacing: 0.3px;
+  }
+  .measures-table td {
+    border: 1px solid var(--border);
+    padding: 6px 8px;
+    text-align: center;
+    color: var(--text);
+  }
+  .mv-input {
+    width: 70px;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 4px 6px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    text-align: center;
+    outline: none;
+  }
+  .mv-input:focus { border-color: var(--blue); }
+  .mv-input.correct { border-color: var(--correct); color: var(--correct); }
+  .mv-input.wrong { border-color: var(--error); color: var(--error); }
+  .check-small {
+    font-family: Arial, sans-serif;
+    font-size: 11px;
+    color: var(--text-muted);
+    cursor: pointer;
+    background: none;
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    padding: 2px 6px;
+    margin-left: 4px;
+  }
+  .check-small:hover { border-color: var(--blue); color: var(--blue); }
+  .remark-cell { font-style: italic; color: var(--text-muted); font-size: 12px; }
+
+  /* ── GRAPH ── */
+  #graphCanvas { border: 1px solid var(--border); display: block; background: #fff; }
+  .legend { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; font-family: Arial, sans-serif; font-size: 12px; color: var(--text-muted); }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+  /* ── SENTENCES ── */
+  .sentences-list { display: flex; flex-direction: column; gap: 14px; }
+  .sentence-row {
+    display: flex; align-items: center; flex-wrap: wrap;
+    gap: 6px; font-size: 15px; line-height: 1.8;
+  }
+  .sentence-row select {
+    border: 1.5px solid var(--blue);
+    border-radius: 3px; padding: 3px 8px;
+    font-family: Arial, sans-serif; font-size: 14px;
+    color: var(--text); background: var(--blue-light); cursor: pointer; outline: none;
+  }
+  .sentence-row select.correct { border-color: var(--correct); background: #F0FDF4; color: var(--correct); }
+  .sentence-row select.wrong   { border-color: var(--error);   background: #FEF2F2; color: var(--error); }
+
+  .validate-btn {
+    margin-top: 16px; padding: 9px 22px;
+    background: var(--white); color: var(--blue);
+    border: 2px solid var(--blue); border-radius: 3px;
+    font-family: Arial, sans-serif; font-size: 13px; font-weight: 700;
+    cursor: pointer; letter-spacing: 0.5px;
+    transition: background 0.15s, color 0.15s;
+  }
+  .validate-btn:hover { background: var(--blue); color: #fff; }
+
+  /* ── CONCLUSION BOX ── */
+  .conclusion-reveal {
+    display: none; margin-top: 18px;
+    border: 2px solid var(--text); border-radius: 3px;
+    padding: 18px; background: var(--white);
+  }
+  .conclusion-reveal.show { display: block; }
+  .conclusion-reveal h4 {
+    font-family: Arial, sans-serif; font-size: 12px; font-weight: 700;
+    letter-spacing: 1px; text-transform: uppercase; margin-bottom: 10px; color: var(--text-muted);
+  }
+  .conclusion-reveal p { font-size: 15px; line-height: 1.8; margin-bottom: 8px; }
+  .formula-box {
+    display: inline-block; border: 1.5px solid var(--text); border-radius: 3px;
+    padding: 6px 14px; font-family: 'Courier New', monospace; font-size: 16px;
+    font-weight: 700; margin-top: 6px;
+  }
+
+  /* ── FLOTATION ── */
+  .flotation-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .flo-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+  .flo-btn {
+    padding: 7px 14px; border: 1.5px solid var(--border); border-radius: 3px;
+    background: var(--white); cursor: pointer; font-family: Arial, sans-serif;
+    font-size: 13px; font-weight: 600; color: var(--text); transition: border-color 0.15s;
+  }
+  .flo-btn:hover { border-color: var(--blue); }
+  .flo-btn.active { border-color: var(--blue); background: var(--blue-light); color: var(--blue); }
+  #flotCanvas { border: 1px solid var(--border); display: block; background: #fff; }
+
+  /* ── PRINT SECTION ── */
+  .print-section {
+    margin-top: var(--section-gap);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  .print-section-header {
+    background: var(--white);
+    border-bottom: 2px solid var(--green);
+    padding: 10px 18px;
+  }
+  .print-section-title {
+    font-family: Arial, sans-serif;
+    font-size: 13px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--green);
+  }
+  .print-section-body { padding: 20px 18px; }
+  .print-field-row {
+    display: flex; gap: 24px; justify-content: center;
+    margin-bottom: 16px; flex-wrap: wrap;
+  }
+  .print-field { display: flex; align-items: center; gap: 8px; font-family: Arial, sans-serif; font-size: 13px; }
+  .print-field label { font-weight: 700; color: var(--text-muted); }
+  .print-field input {
+    border: none; border-bottom: 1.5px solid var(--border);
+    outline: none; padding: 3px 6px;
+    font-family: Arial, sans-serif; font-size: 13px; width: 160px;
+  }
+  .print-field input:focus { border-bottom-color: var(--blue); }
+  .print-btn {
+    padding: 11px 28px; background: var(--text); color: #fff;
+    border: none; border-radius: 3px;
+    font-family: Arial, sans-serif; font-size: 14px; font-weight: 700;
+    cursor: pointer; letter-spacing: 1px; text-transform: uppercase;
+    transition: background 0.15s;
+  }
+  .print-btn:hover { background: #374151; }
+
+  /* ── TOAST ── */
+  #toast {
+    position: fixed; bottom: 28px; right: 28px;
+    background: #fff; border: 1.5px solid var(--border);
+    border-radius: 4px; padding: 12px 18px;
+    font-family: Arial, sans-serif; font-size: 13px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    opacity: 0; transition: opacity 0.3s; z-index: 9999; max-width: 280px;
+  }
+  #toast.show { opacity: 1; }
+  #toast.ok  { border-color: var(--correct); color: var(--correct); }
+  #toast.err { border-color: var(--error);   color: var(--error); }
+
+  /* ── MAT DOT ── */
+  .mat-dot {
+    display: inline-block; width: 10px; height: 10px;
+    border-radius: 50%; margin-right: 4px; vertical-align: middle;
+  }
+
+  /* ══════════════════════════════════════
+     PRINT STYLES
+  ══════════════════════════════════════ */
+  @media print {
+    body { font-size: 12px; }
+
+    /* Hide ALL interactive / UI-only elements */
+    .print-section,
+    .action-btns-row,
+    .mat-btns,
+    .flo-btns,
+    .validate-btn,
+    #toast,
+    #obsFeedback,
+    #floFeedback,
+    .check-small,
+    .mv-input,
+    #flotStatus {
+      display: none !important;
+    }
+
+    /* Replace mv-input with plain text in print */
+    .mv-print { display: table-cell !important; }
+
+    #page-header { border-bottom: 2px solid #000; }
+    .section-block { break-inside: avoid; page-break-inside: avoid; }
+    .table-graph-layout { grid-template-columns: 1fr 1fr; }
+
+    /* Show student info block */
+    #printInfoRow { display: block !important; }
+  }
+
+  /* Hidden by default, shown at print */
+  #printInfoRow { display: none; }
+  .mv-print { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<div id="page-header">
+  <h1>Masse Volumique</h1>
+  <div class="subtitle">Travaux Pratiques &mdash; 1<sup>ère</sup> Année Collégiale &nbsp;|&nbsp; Sciences Physiques</div>
+  <div id="printInfoRow" style="font-family:Arial,sans-serif;font-size:12px;color:#6B7280;margin-top:8px;text-align:center;"></div>
+</div>
+
+<div class="container">
+
+<!-- ══ 1. SITUATION-PROBLÈME ══ -->
+<div class="section-block">
+  <div class="section-header">
+    <span class="section-title">Situation-Problème</span>
+  </div>
+  <div class="section-body">
+    <div class="situation-text">
+      <p>Dans le laboratoire, plusieurs échantillons de matériaux ont été trouvés. Chaque échantillon possède une masse et un volume différents.</p>
+      <p>Peut-on identifier une grandeur qui caractérise chaque matériau indépendamment de la taille de l'échantillon&nbsp;?</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══ 2. QUESTION D'INVESTIGATION ══ -->
+<div class="section-block">
+  <div class="section-header">
+    <span class="section-title">Question d'Investigation</span>
+  </div>
+  <div class="section-body">
+    <div class="question-box">
+      Existe-t-il une grandeur physique permettant de caractériser un matériau indépendamment de la quantité utilisée&nbsp;?
+    </div>
+  </div>
+</div>
+
+<!-- ══ 3. EXPÉRIENCE ══ -->
+<div class="section-block">
+  <div class="section-header">
+    <span class="section-title">Expérience</span>
+  </div>
+  <div class="section-body">
+
+    <div class="experience-layout">
+
+      <!-- LEFT: selector + instruments -->
+      <div>
+        <div>
+          <h3 style="font-family:Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px;">Choisir un matériau</h3>
+          <div class="mat-btns" id="matBtns">
+            <button class="mat-btn" data-mat="Liège"     onclick="selectMat(this)"><span class="mat-dot" style="background:#C4A35A"></span>Liège</button>
+            <button class="mat-btn" data-mat="Bois"      onclick="selectMat(this)"><span class="mat-dot" style="background:#8B5E3C"></span>Bois</button>
+            <button class="mat-btn" data-mat="Aluminium" onclick="selectMat(this)"><span class="mat-dot" style="background:#A8B8C8"></span>Aluminium</button>
+            <button class="mat-btn" data-mat="Fer"       onclick="selectMat(this)"><span class="mat-dot" style="background:#7A7A7A"></span>Fer</button>
+            <button class="mat-btn" data-mat="Cuivre"    onclick="selectMat(this)"><span class="mat-dot" style="background:#B87333"></span>Cuivre</button>
+          </div>
+          <!-- Buttons on same line -->
+          <div class="action-btns-row">
+            <button class="generate-btn" id="generateBtn" onclick="generateSample()" disabled>Générer un échantillon</button>
+            <button class="add-btn"      id="addRowBtn"   onclick="addToTable()"     disabled>+ Ajouter au tableau</button>
+          </div>
+        </div>
+
+        <div style="margin-top:24px;">
+          <h3 style="font-family:Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px;">Instruments de mesure</h3>
+          <div class="instruments-row">
+
+            <!-- BALANCE SVG -->
+            <div class="instrument-wrap">
+              <svg id="balanceSVG" width="150" height="200" viewBox="0 0 150 200" xmlns="http://www.w3.org/2000/svg">
+                <rect x="20" y="180" width="110" height="14" rx="3" fill="#D1D5DB" stroke="#9CA3AF" stroke-width="1"/>
+                <rect x="40" y="100" width="70" height="82" rx="4" fill="#E5E7EB" stroke="#9CA3AF" stroke-width="1"/>
+                <rect x="48" y="112" width="54" height="26" rx="3" fill="#b8d4a0" stroke="#5a7a5a" stroke-width="1.5"/>
+                <text id="balanceLCD" x="99" y="130" text-anchor="end" font-family="'Courier New',monospace" font-size="14" font-weight="700" fill="#1a4a1a">0.00 g</text>
+                <rect x="48" y="146" width="16" height="9" rx="2" fill="#9CA3AF" stroke="#6B7280" stroke-width="0.8"/>
+                <text x="56" y="154" text-anchor="middle" font-family="Arial" font-size="6" fill="#fff">ON</text>
+                <rect x="69" y="146" width="16" height="9" rx="2" fill="#9CA3AF" stroke="#6B7280" stroke-width="0.8"/>
+                <text x="77" y="154" text-anchor="middle" font-family="Arial" font-size="6" fill="#fff">OFF</text>
+                <rect x="90" y="146" width="18" height="9" rx="2" fill="#6B7280" stroke="#4B5563" stroke-width="0.8"/>
+                <text x="99" y="154" text-anchor="middle" font-family="Arial" font-size="6" fill="#fff">TARE</text>
+                <rect x="70" y="70" width="10" height="32" fill="#D1D5DB" stroke="#9CA3AF" stroke-width="1"/>
+                <rect x="25" y="66" width="100" height="7" rx="3" fill="#C0C4CC" stroke="#9CA3AF" stroke-width="1"/>
+                <rect x="32" y="52" width="86" height="16" rx="3" fill="#D1D5DB" stroke="#9CA3AF" stroke-width="1.5"/>
+                <g id="sampleOnBalance"></g>
+                <text x="75" y="175" text-anchor="middle" font-family="Arial" font-size="7" fill="#9CA3AF" letter-spacing="1">SCIENTECH</text>
+              </svg>
+              <div class="instrument-label">Balance électronique</div>
+            </div>
+
+            <!-- ÉPROUVETTE SVG -->
+            <div class="instrument-wrap">
+              <svg id="eprouvetteSVG" width="80" height="200" viewBox="0 0 80 200" xmlns="http://www.w3.org/2000/svg">
+                <rect x="22" y="20" width="36" height="155" rx="3" fill="rgba(200,230,255,0.15)" stroke="#9CA3AF" stroke-width="1.5"/>
+                <rect id="waterFill" x="23.5" y="125" width="33" height="49" rx="1" fill="rgba(59,130,246,0.25)"/>
+                <g id="sampleInWater"></g>
+                <line x1="22" y1="30"  x2="30" y2="30"  stroke="#6B7280" stroke-width="1"/>
+                <text x="32" y="33"  font-family="Arial" font-size="8" fill="#6B7280">200</text>
+                <line x1="22" y1="49"  x2="30" y2="49"  stroke="#6B7280" stroke-width="1"/>
+                <text x="32" y="52"  font-family="Arial" font-size="8" fill="#6B7280">180</text>
+                <line x1="22" y1="68"  x2="30" y2="68"  stroke="#6B7280" stroke-width="1"/>
+                <text x="32" y="71"  font-family="Arial" font-size="8" fill="#6B7280">160</text>
+                <line x1="22" y1="87"  x2="30" y2="87"  stroke="#6B7280" stroke-width="1"/>
+                <text x="32" y="90"  font-family="Arial" font-size="8" fill="#6B7280">140</text>
+                <line x1="22" y1="106" x2="30" y2="106" stroke="#6B7280" stroke-width="1"/>
+                <text x="32" y="109" font-family="Arial" font-size="8" fill="#6B7280">120</text>
+                <line x1="22" y1="125" x2="30" y2="125" stroke="#6B7280" stroke-width="1"/>
+                <text x="32" y="128" font-family="Arial" font-size="8" fill="#6B7280">100</text>
+                <line x1="22" y1="144" x2="30" y2="144" stroke="#6B7280" stroke-width="1"/>
+                <text x="32" y="147" font-family="Arial" font-size="8" fill="#6B7280">80</text>
+                <line x1="22" y1="163" x2="30" y2="163" stroke="#6B7280" stroke-width="1"/>
+                <text x="32" y="166" font-family="Arial" font-size="8" fill="#6B7280">60</text>
+                <line id="waterLevel" x1="22" y1="125" x2="58" y2="125" stroke="#2563EB" stroke-width="1.5" stroke-dasharray="3,2"/>
+                <rect x="25" y="22" width="4" height="150" rx="2" fill="rgba(255,255,255,0.4)"/>
+                <rect x="22" y="172" width="36" height="6" rx="2" fill="#D1D5DB" stroke="#9CA3AF" stroke-width="1"/>
+                <text x="40" y="192" text-anchor="middle" font-family="Arial" font-size="8" fill="#6B7280">mL / cm³</text>
+              </svg>
+              <div class="instrument-label">Éprouvette graduée</div>
+            </div>
+
+          </div>
+          <div style="margin-top:12px;font-family:Arial,sans-serif;font-size:13px;display:flex;gap:20px;">
+            <div>Masse lue : <strong id="massReading" style="font-family:'Courier New',monospace;">—</strong></div>
+            <div>Volume lu : <strong id="volReading"  style="font-family:'Courier New',monospace;">—</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: protocol -->
+      <div>
+        <h3 style="font-family:Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px;">Protocole</h3>
+        <ol style="font-size:14px;line-height:2;padding-left:18px;color:var(--text);">
+          <li>Sélectionner un matériau dans la liste.</li>
+          <li>Cliquer sur <strong>Générer un échantillon</strong>.</li>
+          <li>Lire la masse affichée sur la balance.</li>
+          <li>Lire le volume affiché sur l'éprouvette.</li>
+          <li>Cliquer sur <strong>+ Ajouter au tableau</strong>.</li>
+          <li>Calculer le rapport m/V et le saisir.</li>
+          <li>Répéter avec d'autres échantillons.</li>
+        </ol>
+        <div style="margin-top:16px;background:#FFFBEB;border:1px solid #FDE68A;border-radius:3px;padding:10px 14px;">
+          <p style="font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:#92400E;margin-bottom:4px;">⚠ Note scientifique</p>
+          <p style="font-family:Arial,sans-serif;font-size:12px;color:#92400E;">Pour chaque matériau, générez au moins 3 échantillons de tailles différentes afin d'observer une tendance fiable.</p>
+        </div>
+      </div>
+
+    </div><!-- /experience-layout -->
+
+    <!-- TABLE + GRAPH -->
+    <div style="margin-top:28px;border-top:1px solid var(--border);padding-top:20px;">
+      <div class="table-graph-layout">
+        <div class="table-side">
+          <h3>Tableau de mesures</h3>
+          <div style="overflow-x:auto;">
+            <table class="measures-table" id="measuresTable">
+              <thead>
+                <tr>
+                  <th>N°</th>
+                  <th>Matériau</th>
+                  <th>Masse (g)</th>
+                  <th>Volume (cm³)</th>
+                  <th>m/V</th>
+                  <th>Remarque</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody">
+                <tr>
+                  <td colspan="6" style="color:var(--text-muted);font-style:italic;font-family:Arial,sans-serif;font-size:12px;padding:16px;">
+                    Générez des échantillons pour remplir ce tableau.
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <p style="margin-top:8px;font-family:Arial,sans-serif;font-size:11px;color:var(--text-muted);">
+            * Complétez la colonne m/V, puis cliquez sur <em>✓</em> pour vérifier.
+          </p>
+        </div>
+
+        <div class="graph-side">
+          <h3>Graphique m = f(V)</h3>
+          <canvas id="graphCanvas" width="380" height="280"></canvas>
+          <div class="legend" id="graphLegend"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ 4. OBSERVATION ══ -->
+<div class="section-block">
+  <div class="section-header">
+    <span class="section-title">Observation</span>
+  </div>
+  <div class="section-body">
+    <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px;font-family:Arial,sans-serif;">
+      À partir de vos mesures, complétez les phrases suivantes :
+    </p>
+    <div class="sentences-list">
+      <div class="sentence-row">
+        <span>1. Pour un même matériau, lorsque la masse augmente, le volume</span>
+        <select id="obs1" onchange="resetSelect(this)">
+          <option value="">— choisir —</option>
+          <option value="augmente">augmente</option>
+          <option value="diminue">diminue</option>
+          <option value="reste constant">reste constant</option>
+        </select>
+        <span>.</span>
+      </div>
+      <div class="sentence-row">
+        <span>2. Les valeurs du rapport m/V semblent</span>
+        <select id="obs2" onchange="resetSelect(this)">
+          <option value="">— choisir —</option>
+          <option value="constantes">constantes</option>
+          <option value="variables">variables</option>
+          <option value="aléatoires">aléatoires</option>
+        </select>
+        <span>pour un même matériau.</span>
+      </div>
+      <div class="sentence-row">
+        <span>3. Le rapport m/V paraît être une grandeur</span>
+        <select id="obs3" onchange="resetSelect(this)">
+          <option value="">— choisir —</option>
+          <option value="caractéristique">caractéristique</option>
+          <option value="variable">variable</option>
+          <option value="secondaire">secondaire</option>
+        </select>
+        <span>du matériau.</span>
+      </div>
+    </div>
+    <button class="validate-btn" onclick="validateObs()">Valider mes observations</button>
+    <div id="obsFeedback" style="display:none;margin-top:14px;font-family:Arial,sans-serif;font-size:13px;"></div>
+  </div>
+</div>
+
+<!-- ══ 5. CONCLUSION ══ -->
+<div class="section-block">
+  <div class="section-header">
+    <span class="section-title">Conclusion</span>
+  </div>
+  <div class="section-body">
+    <p style="font-size:14px;color:var(--text-muted);margin-bottom:16px;font-family:Arial,sans-serif;">
+      Construisez la conclusion scientifique en complétant les phrases :
+    </p>
+    <div class="sentences-list">
+      <div class="sentence-row">
+        <span>1. La grandeur m/V est appelée</span>
+        <select id="conc1" onchange="resetSelect(this)">
+          <option value="">— choisir —</option>
+          <option value="masse volumique">masse volumique</option>
+          <option value="masse">masse</option>
+          <option value="volume">volume</option>
+        </select>
+        <span>.</span>
+      </div>
+      <div class="sentence-row">
+        <span>2. Pour un même matériau, cette grandeur reste</span>
+        <select id="conc2" onchange="resetSelect(this)">
+          <option value="">— choisir —</option>
+          <option value="constante">constante</option>
+          <option value="variable">variable</option>
+        </select>
+        <span>.</span>
+      </div>
+      <div class="sentence-row">
+        <span>3. Elle permet de</span>
+        <select id="conc3" onchange="resetSelect(this)">
+          <option value="">— choisir —</option>
+          <option value="distinguer">distinguer</option>
+          <option value="mélanger">mélanger</option>
+          <option value="comparer leurs couleurs">comparer leurs couleurs</option>
+        </select>
+        <span>les matériaux.</span>
+      </div>
+    </div>
+    <button class="validate-btn" onclick="validateConc()">Valider la conclusion</button>
+
+    <div class="conclusion-reveal" id="conclusionReveal">
+      <h4>Conclusion scientifique</h4>
+      <p>La <strong>masse volumique</strong> est la grandeur physique définie par le rapport de la masse d'un corps à son volume :</p>
+      <div class="formula-box">ρ = m / V</div>
+      <p style="margin-top:12px;">La masse volumique est une <strong>grandeur caractéristique</strong> d'un matériau : elle est indépendante de la taille ou de la forme de l'échantillon. Elle s'exprime en g/cm³ (ou kg/m³).</p>
+      <p>Deux matériaux différents ont des masses volumiques différentes, ce qui permet de les identifier et de les distinguer.</p>
+      <div style="margin-top:14px;border-top:1px solid var(--border);padding-top:14px;">
+        <p style="font-family:Arial,sans-serif;font-size:12px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px;">Masses volumiques de référence</p>
+        <table style="width:100%;border-collapse:collapse;font-family:Arial,sans-serif;font-size:13px;">
+          <thead>
+            <tr>
+              <th style="border:1px solid var(--border);padding:6px 10px;text-align:left;font-weight:700;background:#fff;">Matériau</th>
+              <th style="border:1px solid var(--border);padding:6px 10px;text-align:center;font-weight:700;background:#fff;">ρ (g/cm³)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td style="border:1px solid var(--border);padding:5px 10px;">Liège</td>    <td style="border:1px solid var(--border);padding:5px 10px;text-align:center;font-family:'Courier New',monospace;">0,24</td></tr>
+            <tr><td style="border:1px solid var(--border);padding:5px 10px;">Bois (pin)</td><td style="border:1px solid var(--border);padding:5px 10px;text-align:center;font-family:'Courier New',monospace;">0,55</td></tr>
+            <tr><td style="border:1px solid var(--border);padding:5px 10px;">Eau</td>       <td style="border:1px solid var(--border);padding:5px 10px;text-align:center;font-family:'Courier New',monospace;">1,00</td></tr>
+            <tr><td style="border:1px solid var(--border);padding:5px 10px;">Aluminium</td><td style="border:1px solid var(--border);padding:5px 10px;text-align:center;font-family:'Courier New',monospace;">2,70</td></tr>
+            <tr><td style="border:1px solid var(--border);padding:5px 10px;">Fer</td>       <td style="border:1px solid var(--border);padding:5px 10px;text-align:center;font-family:'Courier New',monospace;">7,87</td></tr>
+            <tr><td style="border:1px solid var(--border);padding:5px 10px;">Cuivre</td>   <td style="border:1px solid var(--border);padding:5px 10px;text-align:center;font-family:'Courier New',monospace;">8,96</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- FLOTTAISON — revealed after conclusion -->
+    <div id="flotationSection" style="display:none;margin-top:24px;border-top:1px solid var(--border);padding-top:20px;">
+      <h3 style="font-family:Arial,sans-serif;font-size:12px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text-muted);margin-bottom:12px;">Application : Flottaison</h3>
+      <div class="flotation-layout">
+        <div>
+          <p style="font-size:14px;margin-bottom:12px;">Déposez un matériau dans le bassin d'eau et observez :</p>
+          <div class="flo-btns" id="floBtns">
+            <button class="flo-btn" data-mat="Liège"     onclick="dropInWater(this)"><span class="mat-dot" style="background:#C4A35A"></span>Liège</button>
+            <button class="flo-btn" data-mat="Bois"      onclick="dropInWater(this)"><span class="mat-dot" style="background:#8B5E3C"></span>Bois</button>
+            <button class="flo-btn" data-mat="Aluminium" onclick="dropInWater(this)"><span class="mat-dot" style="background:#A8B8C8"></span>Aluminium</button>
+            <button class="flo-btn" data-mat="Fer"       onclick="dropInWater(this)"><span class="mat-dot" style="background:#7A7A7A"></span>Fer</button>
+            <button class="flo-btn" data-mat="Cuivre"    onclick="dropInWater(this)"><span class="mat-dot" style="background:#B87333"></span>Cuivre</button>
+          </div>
+          <canvas id="flotCanvas" width="240" height="180"></canvas>
+          <div id="flotStatus" style="margin-top:10px;font-family:Arial,sans-serif;font-size:13px;color:var(--text-muted);min-height:20px;"></div>
+        </div>
+        <div>
+          <p style="font-family:Arial,sans-serif;font-size:13px;font-weight:700;color:var(--text-muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px;">Interprétation</p>
+          <div class="sentences-list">
+            <div class="sentence-row">
+              <span>Un objet flotte car sa masse volumique est</span>
+              <select id="flo1" onchange="resetSelect(this)">
+                <option value="">— choisir —</option>
+                <option value="inférieure">inférieure</option>
+                <option value="supérieure">supérieure</option>
+              </select>
+              <span>à celle de l'eau.</span>
+            </div>
+            <div class="sentence-row">
+              <span>Un objet coule car sa masse volumique est</span>
+              <select id="flo2" onchange="resetSelect(this)">
+                <option value="">— choisir —</option>
+                <option value="supérieure">supérieure</option>
+                <option value="inférieure">inférieure</option>
+              </select>
+              <span>à celle de l'eau.</span>
+            </div>
+          </div>
+          <button class="validate-btn" style="margin-top:14px;" onclick="validateFlo()">Valider</button>
+          <div id="floFeedback" style="display:none;margin-top:12px;font-family:Arial,sans-serif;font-size:13px;"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ 6. IMPRESSION ══ -->
+<div class="print-section">
+  <div class="print-section-header">
+    <span class="print-section-title">Impression</span>
+  </div>
+  <div class="print-section-body">
+    <div class="print-field-row">
+      <div class="print-field">
+        <label>Nom :</label>
+        <input type="text" id="studentName" placeholder="Nom et prénom"/>
+      </div>
+      <div class="print-field">
+        <label>Classe :</label>
+        <input type="text" id="studentClass" placeholder="ex : 1AC-B"/>
+      </div>
+      <div class="print-field">
+        <label>Date :</label>
+        <input type="date" id="studentDate"/>
+      </div>
+    </div>
+    <div style="text-align:center;">
+      <button class="print-btn" onclick="doPrint()">⊞ Imprimer mon travail</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- /container -->
+
+<div id="toast"></div>
+
+<script>
+/* ── DATA ── */
+const MATERIALS = {
+  'Liège':     { rho: 0.24, color: '#C4A35A', floats: true  },
+  'Bois':      { rho: 0.55, color: '#8B5E3C', floats: true  },
+  'Aluminium': { rho: 2.70, color: '#A8B8C8', floats: false },
+  'Fer':       { rho: 7.87, color: '#7A7A7A', floats: false },
+  'Cuivre':    { rho: 8.96, color: '#B87333', floats: false },
+};
+
+let currentMat    = null;
+let currentSample = null;
+let tableRows     = [];
+let rowCount      = 0;
+
+/* ── SELECT MATERIAL ── */
+function selectMat(btn) {
+  document.querySelectorAll('.mat-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  currentMat = btn.dataset.mat;
+  document.getElementById('generateBtn').disabled = false;
+  clearInstruments();
+}
+
+function clearInstruments() {
+  document.getElementById('balanceLCD').textContent = '0.00 g';
+  document.getElementById('massReading').textContent = '—';
+  document.getElementById('volReading').textContent  = '—';
+  document.getElementById('sampleOnBalance').innerHTML = '';
+  document.getElementById('waterFill').setAttribute('y', '125');
+  document.getElementById('waterFill').setAttribute('height', '49');
+  document.getElementById('waterLevel').setAttribute('y1', '125');
+  document.getElementById('waterLevel').setAttribute('y2', '125');
+  document.getElementById('sampleInWater').innerHTML = '';
+  document.getElementById('addRowBtn').disabled = true;
+  currentSample = null;
+}
+
+/* ── GENERATE SAMPLE ── */
+function generateSample() {
+  if (!currentMat) return;
+  const mat = MATERIALS[currentMat];
+  const volRanges = {
+    'Liège':     [40, 160],
+    'Bois':      [30, 120],
+    'Aluminium': [20,  80],
+    'Fer':       [10,  50],
+    'Cuivre':    [10,  40],
+  };
+  const [vMin, vMax] = volRanges[currentMat];
+  const vol  = Math.round(Math.random() * (vMax - vMin) + vMin);
+  const mass = Math.round(mat.rho * vol * 100) / 100;
+  currentSample = { mass, volume: vol };
+
+  animateBalance(mass);
+  updateEprouvette(vol + 60, vol, 60, mat.color, mat.floats);
+  document.getElementById('massReading').textContent = mass.toFixed(2) + ' g';
+  document.getElementById('volReading').textContent  = vol + ' cm³';
+  document.getElementById('addRowBtn').disabled = false;
+}
+
+function animateBalance(mass) {
+  const lcd = document.getElementById('balanceLCD');
+  let current = 0;
+  const steps = 20;
+  const increment = mass / steps;
+  let step = 0;
+  const interval = setInterval(() => {
+    step++;
+    current = Math.min(mass, step * increment);
+    lcd.textContent = current.toFixed(2) + ' g';
+    if (step >= steps) { lcd.textContent = mass.toFixed(2) + ' g'; clearInterval(interval); }
+  }, 30);
+
+  // Draw sample on plateau
+  const sampleG = document.getElementById('sampleOnBalance');
+  const color = MATERIALS[currentMat].color;
+  const vol = currentSample ? currentSample.volume : 50;
+  const w = Math.min(60, Math.max(18, vol * 0.4));
+  const h = Math.min(20, Math.max(8,  vol * 0.18));
+  const x = 75 - w / 2;
+  const y = 52 - h;
+  sampleG.innerHTML = `
+    <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${color}" stroke="rgba(0,0,0,0.2)" stroke-width="0.8" opacity="0.9"/>
+    <text x="75" y="${y+h-3}" text-anchor="middle" font-family="Arial" font-size="7" fill="rgba(255,255,255,0.8)">${currentMat.substring(0,3)}</text>
+  `;
+}
+
+/* ── UPDATE ÉPROUVETTE ──
+   For dense materials (rho > 1), the sample sinks to the bottom of the water column.
+   For light materials (rho < 1), the sample floats at the surface.
+   The water level rises by the submerged volume in both cases (Archimedes). */
+function updateEprouvette(totalVol, sampleVol, baseVol, color, floats) {
+  // y coordinate from volume (scale: 200 cm³ → y=30, 60 cm³ → y=163)
+  function volToY(v) { return 30 + (200 - v) * (133 / 200); }
+
+  const waterTopY    = volToY(totalVol);
+  const waterBottomY = 172;
+  const waterH       = Math.max(0, waterBottomY - waterTopY);
+
+  const wf = document.getElementById('waterFill');
+  wf.setAttribute('y', waterTopY);
+  wf.setAttribute('height', waterH);
+
+  const wl = document.getElementById('waterLevel');
+  wl.setAttribute('y1', waterTopY);
+  wl.setAttribute('y2', waterTopY);
+
+  const sw = document.getElementById('sampleInWater');
+  const cubeH = Math.min(28, Math.max(8, sampleVol * 0.14));
+  const cubeW = Math.min(26, Math.max(8, sampleVol * 0.18));
+  const cx = 40 - cubeW / 2;
+
+  if (floats) {
+    // Object floats: sits at the water surface (partially submerged)
+    const cy = waterTopY - cubeH * 0.35;
+    sw.innerHTML = `<rect x="${cx}" y="${cy}" width="${cubeW}" height="${cubeH}" rx="2" fill="${color}" stroke="rgba(0,0,0,0.2)" stroke-width="0.8" opacity="0.9"/>`;
+  } else {
+    // Object sinks: sits on the bottom of the éprouvette
+    const cy = waterBottomY - cubeH - 2;
+    sw.innerHTML = `<rect x="${cx}" y="${cy}" width="${cubeW}" height="${cubeH}" rx="2" fill="${color}" stroke="rgba(0,0,0,0.2)" stroke-width="0.8" opacity="0.9"/>`;
+  }
+}
+
+/* ── ADD ROW ── */
+function addToTable() {
+  if (!currentSample || !currentMat) return;
+  rowCount++;
+  tableRows.push({ id: rowCount, mat: currentMat, mass: currentSample.mass, volume: currentSample.volume });
+  renderTable();
+  drawGraph();
+  document.getElementById('addRowBtn').disabled = true;
+  showToast('Mesure ajoutée au tableau.', 'ok');
+}
+
+/* ── RENDER TABLE ── */
+function renderTable() {
+  const tbody = document.getElementById('tableBody');
+  tbody.innerHTML = '';
+  tableRows.forEach(row => {
+    const exact = Math.round((row.mass / row.volume) * 10000) / 10000;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td>${row.id}</td>
+      <td><span class="mat-dot" style="background:${MATERIALS[row.mat].color}"></span>${row.mat}</td>
+      <td style="font-family:'Courier New',monospace;">${row.mass.toFixed(2)}</td>
+      <td style="font-family:'Courier New',monospace;">${row.volume}</td>
+      <td>
+        <input class="mv-input" id="mv_${row.id}" type="text" placeholder="…" onkeydown="if(event.key==='Enter')checkMV(${row.id},${exact})"/>
+        <span class="mv-print" id="mvp_${row.id}"></span>
+        <button class="check-small" onclick="checkMV(${row.id},${exact})">✓</button>
+      </td>
+      <td class="remark-cell" id="remark_${row.id}">—</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function checkMV(id, exact) {
+  const input  = document.getElementById('mv_' + id);
+  const remark = document.getElementById('remark_' + id);
+  const val    = parseFloat(input.value.replace(',', '.'));
+  if (isNaN(val)) { showToast('Veuillez saisir un nombre.', 'err'); return; }
+
+  const rounded = Math.round(exact * 100) / 100;
+  if (Math.abs(val - exact) < 0.015) {
+    input.classList.add('correct'); input.classList.remove('wrong');
+    input.value = rounded;
+    const mvp = document.getElementById('mvp_' + id);
+    if (mvp) mvp.textContent = rounded;
+    remark.textContent = '✓ Correct'; remark.style.color = 'var(--correct)'; remark.style.fontStyle = 'normal';
+    showToast('Calcul correct !', 'ok');
+  } else {
+    input.classList.add('wrong'); input.classList.remove('correct');
+    remark.textContent = '✗ Recalculer'; remark.style.color = 'var(--error)';
+    showToast('Vérifiez votre calcul : m ÷ V', 'err');
+  }
+}
+
+/* ── GRAPH ── */
+function drawGraph() {
+  const canvas = document.getElementById('graphCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const PAD = { top: 20, right: 20, bottom: 45, left: 55 };
+  ctx.clearRect(0, 0, W, H);
+  if (tableRows.length === 0) return;
+
+  const vMax = Math.ceil(Math.max(...tableRows.map(r => r.volume)) * 1.15 / 10) * 10;
+  const mMax = Math.ceil(Math.max(...tableRows.map(r => r.mass))   * 1.15 / 10) * 10;
+  const gW = W - PAD.left - PAD.right;
+  const gH = H - PAD.top - PAD.bottom;
+  const toX = v => PAD.left + (v / vMax) * gW;
+  const toY = m => PAD.top + gH - (m / mMax) * gH;
+
+  // Grid
+  ctx.strokeStyle = '#E5E7EB'; ctx.lineWidth = 1;
+  for (let i = 0; i <= 5; i++) {
+    const y = PAD.top + (i/5)*gH;
+    ctx.beginPath(); ctx.moveTo(PAD.left, y); ctx.lineTo(PAD.left+gW, y); ctx.stroke();
+    ctx.fillStyle = '#6B7280'; ctx.font = '10px Arial'; ctx.textAlign = 'right';
+    ctx.fillText(Math.round(mMax*(1-i/5)), PAD.left-6, y+4);
+  }
+  for (let i = 0; i <= 5; i++) {
+    const x = PAD.left + (i/5)*gW;
+    ctx.beginPath(); ctx.moveTo(x, PAD.top); ctx.lineTo(x, PAD.top+gH); ctx.stroke();
+    ctx.fillStyle = '#6B7280'; ctx.font = '10px Arial'; ctx.textAlign = 'center';
+    ctx.fillText(Math.round(vMax*i/5), x, PAD.top+gH+14);
+  }
+
+  // Axes
+  ctx.strokeStyle = '#111827'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(PAD.left,PAD.top); ctx.lineTo(PAD.left,PAD.top+gH); ctx.lineTo(PAD.left+gW,PAD.top+gH); ctx.stroke();
+
+  ctx.fillStyle = '#374151'; ctx.font = 'bold 11px Arial'; ctx.textAlign = 'center';
+  ctx.fillText('Volume (cm³)', PAD.left+gW/2, H-5);
+  ctx.save(); ctx.translate(14, PAD.top+gH/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText('Masse (g)', 0, 0); ctx.restore();
+
+  // Points + trend lines per material
+  const byMat = {};
+  tableRows.forEach(r => { if (!byMat[r.mat]) byMat[r.mat]=[]; byMat[r.mat].push(r); });
+  Object.entries(byMat).forEach(([mat, rows]) => {
+    const color = MATERIALS[mat].color;
+    if (rows.length >= 2) {
+      rows.sort((a,b) => a.volume-b.volume);
+      ctx.strokeStyle = color+'99'; ctx.lineWidth = 1.5; ctx.setLineDash([4,3]);
+      ctx.beginPath(); ctx.moveTo(toX(0), toY(0));
+      rows.forEach(r => ctx.lineTo(toX(r.volume), toY(r.mass)));
+      ctx.stroke(); ctx.setLineDash([]);
+    }
+    rows.forEach(r => {
+      ctx.fillStyle = color; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.arc(toX(r.volume), toY(r.mass), 5, 0, Math.PI*2); ctx.fill(); ctx.stroke();
+    });
+  });
+
+  // Legend
+  const legendDiv = document.getElementById('graphLegend');
+  legendDiv.innerHTML = '';
+  Object.keys(byMat).forEach(mat => {
+    const item = document.createElement('div');
+    item.className = 'legend-item';
+    item.innerHTML = `<span class="legend-dot" style="background:${MATERIALS[mat].color}"></span>${mat}`;
+    legendDiv.appendChild(item);
+  });
+}
+
+/* ── VALIDATE OBSERVATION ── */
+function validateObs() {
+  const answers = { obs1:'augmente', obs2:'constantes', obs3:'caractéristique' };
+  let correct = 0;
+  Object.entries(answers).forEach(([id,ans]) => {
+    const sel = document.getElementById(id);
+    if (sel.value === ans) { sel.className = 'correct'; correct++; }
+    else if (sel.value !== '') { sel.className = 'wrong'; }
+  });
+  const fb = document.getElementById('obsFeedback');
+  fb.style.display = 'block';
+  if (correct === 3) {
+    fb.style.color = 'var(--correct)';
+    fb.textContent = '✓ Très bien ! Vos observations sont correctes. Passez à la conclusion.';
+  } else {
+    fb.style.color = 'var(--error)';
+    fb.textContent = (3-correct) + ' réponse(s) incorrecte(s). Relisez vos mesures et réessayez.';
+  }
+}
+
+/* ── VALIDATE CONCLUSION ── */
+function validateConc() {
+  const answers = { conc1:'masse volumique', conc2:'constante', conc3:'distinguer' };
+  let correct = 0;
+  Object.entries(answers).forEach(([id,ans]) => {
+    const sel = document.getElementById(id);
+    if (sel.value === ans) { sel.className = 'correct'; correct++; }
+    else if (sel.value !== '') { sel.className = 'wrong'; }
+  });
+  if (correct === 3) {
+    document.getElementById('conclusionReveal').classList.add('show');
+    document.getElementById('flotationSection').style.display = 'block';
+    document.getElementById('conclusionReveal').scrollIntoView({ behavior:'smooth', block:'start' });
+  } else {
+    showToast((3-correct) + ' réponse(s) à corriger.', 'err');
+  }
+}
+
+/* ── FLOTATION ANIMATION ── */
+let flotAnim  = null;
+let flotState = { mat:null, y:0, vy:0, floats:false, settled:false, color:'#999' };
+
+function dropInWater(btn) {
+  document.querySelectorAll('.flo-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  const mat  = btn.dataset.mat;
+  const info = MATERIALS[mat];
+  flotState  = { mat, y:0, vy:0, floats:info.floats, settled:false, color:info.color };
+  if (flotAnim) cancelAnimationFrame(flotAnim);
+  document.getElementById('flotStatus').textContent = '';
+  animateFlot();
+}
+
+function animateFlot() {
+  const canvas = document.getElementById('flotCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const waterY = H * 0.45;
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Water
+  ctx.fillStyle = 'rgba(59,130,246,0.15)';
+  ctx.fillRect(0, waterY, W, H - waterY);
+  ctx.strokeStyle = 'rgba(59,130,246,0.4)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0, waterY); ctx.lineTo(W, waterY); ctx.stroke();
+  ctx.fillStyle = '#2563EB'; ctx.font = 'bold 10px Arial'; ctx.textAlign = 'right';
+  ctx.fillText('ρ eau = 1 g/cm³', W - 8, waterY - 5);
+
+  const objW = 40, objH = 24;
+  const objX = W/2 - objW/2;
+
+  if (!flotState.settled) {
+    flotState.vy += 1.5;
+    flotState.y  += flotState.vy;
+
+    if (flotState.floats && flotState.y + objH * 0.6 >= waterY) {
+      flotState.vy *= -0.25;
+      flotState.y   = waterY - objH * 0.4;
+      if (Math.abs(flotState.vy) < 0.5) {
+        flotState.settled = true;
+        flotState.y = waterY - objH * 0.4;
+        const s = document.getElementById('flotStatus');
+        s.textContent = flotState.mat + ' flotte (ρ < ρ eau)';
+        s.style.color = 'var(--correct)';
+      }
+    } else if (!flotState.floats && flotState.y + objH >= H - 6) {
+      flotState.vy *= -0.08;
+      flotState.y   = H - objH - 6;
+      if (Math.abs(flotState.vy) < 0.5) {
+        flotState.settled = true;
+        flotState.y = H - objH - 6;
+        const s = document.getElementById('flotStatus');
+        s.textContent = flotState.mat + ' coule (ρ > ρ eau)';
+        s.style.color = 'var(--error)';
+      }
+    }
+  }
+
+  if (flotState.mat) {
+    ctx.fillStyle = flotState.color; ctx.strokeStyle = 'rgba(0,0,0,0.2)'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    const r = 3, x = objX, y = flotState.y;
+    ctx.moveTo(x+r,y); ctx.lineTo(x+objW-r,y); ctx.arcTo(x+objW,y,x+objW,y+r,r);
+    ctx.lineTo(x+objW,y+objH-r); ctx.arcTo(x+objW,y+objH,x+objW-r,y+objH,r);
+    ctx.lineTo(x+r,y+objH); ctx.arcTo(x,y+objH,x,y+objH-r,r);
+    ctx.lineTo(x,y+r); ctx.arcTo(x,y,x+r,y,r); ctx.closePath();
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.font = 'bold 9px Arial'; ctx.textAlign = 'center';
+    ctx.fillText(flotState.mat.substring(0,3), W/2, flotState.y + 15);
+  }
+
+  if (!flotState.settled) flotAnim = requestAnimationFrame(animateFlot);
+}
+
+/* Init flotation canvas */
+(function() {
+  const canvas = document.getElementById('flotCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const waterY = H * 0.45;
+  ctx.fillStyle = 'rgba(59,130,246,0.15)';
+  ctx.fillRect(0, waterY, W, H - waterY);
+  ctx.strokeStyle = 'rgba(59,130,246,0.4)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(0, waterY); ctx.lineTo(W, waterY); ctx.stroke();
+  ctx.fillStyle = '#2563EB'; ctx.font = 'bold 10px Arial'; ctx.textAlign = 'right';
+  ctx.fillText('ρ eau = 1 g/cm³', W - 8, waterY - 5);
+})();
+
+/* ── VALIDATE FLOTATION ── */
+function validateFlo() {
+  const f1 = document.getElementById('flo1');
+  const f2 = document.getElementById('flo2');
+  let correct = 0;
+  if (f1.value==='inférieure') { f1.className='correct'; correct++; } else if (f1.value!=='') { f1.className='wrong'; }
+  if (f2.value==='supérieure') { f2.className='correct'; correct++; } else if (f2.value!=='') { f2.className='wrong'; }
+  const fb = document.getElementById('floFeedback');
+  fb.style.display = 'block';
+  if (correct === 2) {
+    fb.style.color = 'var(--correct)';
+    fb.textContent = '✓ Excellent ! Vous avez compris le principe de flottaison.';
+  } else {
+    fb.style.color = 'var(--error)';
+    fb.textContent = '✗ Réfléchissez en comparant ρ de l\'objet avec ρ eau = 1 g/cm³.';
+  }
+}
+
+/* ── RESET SELECT ── */
+function resetSelect(sel) { sel.className = ''; }
+
+/* ── TOAST ── */
+let toastTimer;
+function showToast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show ' + type;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ''; }, 2800);
+}
+
+/* ── PRINT ── */
+function doPrint() {
+  const name = document.getElementById('studentName').value || '___________';
+  const cls  = document.getElementById('studentClass').value || '___________';
+  const dateVal = document.getElementById('studentDate').value;
+  const date = dateVal
+    ? new Date(dateVal + 'T00:00:00').toLocaleDateString('fr-FR')
+    : new Date().toLocaleDateString('fr-FR');
+
+  const infoRow = document.getElementById('printInfoRow');
+  infoRow.innerHTML = `Nom&nbsp;: <strong>${name}</strong> &nbsp;|&nbsp; Classe&nbsp;: <strong>${cls}</strong> &nbsp;|&nbsp; Date&nbsp;: <strong>${date}</strong>`;
+  infoRow.style.display = 'block';
+
+  window.print();
+
+  setTimeout(() => { infoRow.style.display = 'none'; }, 1200);
+}
+
+/* ── INIT GRAPH ── */
+(function() {
+  const canvas = document.getElementById('graphCanvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const PAD = { top:20, right:20, bottom:45, left:55 };
+  const gW = W-PAD.left-PAD.right, gH = H-PAD.top-PAD.bottom;
+  ctx.strokeStyle = '#E5E7EB'; ctx.lineWidth = 1;
+  for (let i=0;i<=5;i++) {
+    const y=PAD.top+(i/5)*gH; ctx.beginPath(); ctx.moveTo(PAD.left,y); ctx.lineTo(PAD.left+gW,y); ctx.stroke();
+    const x=PAD.left+(i/5)*gW; ctx.beginPath(); ctx.moveTo(x,PAD.top); ctx.lineTo(x,PAD.top+gH); ctx.stroke();
+  }
+  ctx.strokeStyle='#111827'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.moveTo(PAD.left,PAD.top); ctx.lineTo(PAD.left,PAD.top+gH); ctx.lineTo(PAD.left+gW,PAD.top+gH); ctx.stroke();
+  ctx.fillStyle='#374151'; ctx.font='bold 11px Arial'; ctx.textAlign='center';
+  ctx.fillText('Volume (cm³)',PAD.left+gW/2,H-5);
+  ctx.save(); ctx.translate(14,PAD.top+gH/2); ctx.rotate(-Math.PI/2); ctx.fillText('Masse (g)',0,0); ctx.restore();
+  ctx.fillStyle='#9CA3AF'; ctx.font='11px Arial'; ctx.textAlign='center';
+  ctx.fillText('Ajoutez des mesures pour voir le graphique',PAD.left+gW/2,PAD.top+gH/2);
+})();
+
+// Set today's date
+document.getElementById('studentDate').value = new Date().toISOString().split('T')[0];
+</script>
+</body>
+</html>
